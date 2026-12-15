@@ -5,7 +5,11 @@ import {
   ProviderForm,
   type ProviderFormValues,
 } from "@/components/providers/forms/ProviderForm";
-import type { ProviderCategory, ProviderMeta } from "@/types";
+import type {
+  CodexCatalogModel,
+  ProviderCategory,
+  ProviderMeta,
+} from "@/types";
 import type { AppMode } from "@/types/proxy";
 import { createTestQueryClient } from "../utils/testQueryClient";
 
@@ -65,7 +69,7 @@ function renderForm(
   options: {
     meta?: ProviderMeta;
     category?: ProviderCategory;
-    codexCatalog?: Array<{ model: string; displayName?: string }>;
+    codexCatalog?: CodexCatalogModel[];
     modeView?: AppMode;
     onStackLayoutChange?: (stackLayout: boolean) => void;
   } = {},
@@ -321,6 +325,18 @@ describe("ProviderForm Stack layout (Codex)", () => {
       ),
     ).toEqual(["m-9", "m-2"]);
     expect(settings.config).toContain('model = "m-9"');
+  });
+
+  it("preserves Tool Search and Code Mode choices when saving a provider", async () => {
+    const onSubmit = vi.fn();
+    const codexCatalog: CodexCatalogModel[] = [
+      { model: "m-1", toolMode: "code_mode", supportsSearchTool: true },
+      { model: "m-2", toolMode: "direct", supportsSearchTool: false },
+      { model: "m-3" },
+    ];
+    renderForm("codex", onSubmit, { codexCatalog });
+    const { settings } = await save(onSubmit);
+    expect(settings.modelCatalog.models).toEqual(codexCatalog);
   });
 
   it("加载时把原来的 model 挪到第一行显示，不改动保存时 model 和顺序都不变", async () => {

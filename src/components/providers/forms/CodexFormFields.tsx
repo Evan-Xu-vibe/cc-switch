@@ -283,6 +283,9 @@ function createCatalogRow(seed?: Partial<CodexCatalogModel>): CodexCatalogRow {
     ...(typeof seed?.fast === "boolean" ? { fast: seed.fast } : {}),
     ...(typeof seed?.lite === "boolean" ? { lite: seed.lite } : {}),
     ...(seed?.toolMode ? { toolMode: seed.toolMode } : {}),
+    ...(typeof seed?.supportsSearchTool === "boolean"
+      ? { supportsSearchTool: seed.supportsSearchTool }
+      : {}),
     // Carry native-profile overrides verbatim (not user-editable in the row UI,
     // but must survive load->save so the official catalog fidelity is kept).
     ...(seed?.supportsParallelToolCalls !== undefined
@@ -419,6 +422,8 @@ function catalogRowsMatchModels(
       (row.fast ?? null) === (incoming.fast ?? null) &&
       (row.lite ?? null) === (incoming.lite ?? null) &&
       (row.toolMode ?? null) === (incoming.toolMode ?? null) &&
+      (row.supportsSearchTool ?? null) ===
+        (incoming.supportsSearchTool ?? null) &&
       (row.supportsParallelToolCalls ?? null) ===
         (incoming.supportsParallelToolCalls ?? null) &&
       (row.baseInstructions ?? "") === (incoming.baseInstructions ?? "") &&
@@ -1774,6 +1779,8 @@ export function CodexFormFields({
                           renderCatalogTierSelect(row, index, tier),
                         )}
                         {renderCatalogToolModeSelect(row, index)}
+                        {!isXaiOauthPreset &&
+                          renderCatalogSearchToolSelect(row, index)}
                       </div>
                     )}
                   <GptContextWindowHint
@@ -1988,7 +1995,7 @@ export function CodexFormFields({
           <HelpTip title={label}>
             {t("codexConfig.catalogToolModeHint", {
               defaultValue:
-                "MCP 工具太多、超过上游上限时选 Code Mode：只发少数几个工具，其余由模型写代码调用。上游不支持自定义工具时选直接调用。",
+                "Code Mode 同时提供直接工具调用和代码式工具调用。「仅 Code Mode」只提供代码式调用入口，可减少发送给上游的工具数量。上游不支持自定义工具时选直接调用。",
             })}
           </HelpTip>
         </div>
@@ -2014,8 +2021,66 @@ export function CodexFormFields({
             <SelectItem value="direct">
               {t("codexConfig.toolModeDirect", { defaultValue: "直接调用" })}
             </SelectItem>
+            <SelectItem value="code_mode">
+              {t("codexConfig.toolModeCodeAndDirect", {
+                defaultValue: "Code Mode",
+              })}
+            </SelectItem>
             <SelectItem value="code_mode_only">
-              {t("codexConfig.toolModeCode", { defaultValue: "Code Mode" })}
+              {t("codexConfig.toolModeCode", { defaultValue: "仅 Code Mode" })}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  };
+
+  const renderCatalogSearchToolSelect = (
+    row: CodexCatalogRow,
+    index: number,
+  ) => {
+    const label = t("codexConfig.catalogSearchToolLabel", {
+      defaultValue: "Tool Search",
+    });
+    return (
+      <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-0.5">
+          <span>{label}</span>
+          <HelpTip title={label}>
+            {t("codexConfig.catalogSearchToolHint", {
+              defaultValue:
+                "手动设置模型的 supports_search_tool 能力。默认沿用模型目录，仅在上游支持 Tool Search 时开启。修改后需要重启 Codex。",
+            })}
+          </HelpTip>
+        </div>
+        <Select
+          value={
+            row.supportsSearchTool === undefined
+              ? TIER_DEFAULT
+              : String(row.supportsSearchTool)
+          }
+          onValueChange={(next) =>
+            handleUpdateCatalogRow(index, {
+              supportsSearchTool:
+                next === TIER_DEFAULT ? undefined : next === "true",
+            })
+          }
+        >
+          <SelectTrigger
+            aria-label={label}
+            className="h-7 w-auto gap-1.5 px-2 text-xs"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TIER_DEFAULT}>
+              {t("codexConfig.toolModeDefault", { defaultValue: "默认" })}
+            </SelectItem>
+            <SelectItem value="true">
+              {t("codexConfig.tierEnabled", { defaultValue: "开启" })}
+            </SelectItem>
+            <SelectItem value="false">
+              {t("codexConfig.tierDisabled", { defaultValue: "关闭" })}
             </SelectItem>
           </SelectContent>
         </Select>

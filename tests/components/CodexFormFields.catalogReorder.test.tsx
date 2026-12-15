@@ -130,7 +130,9 @@ describe("per-model capabilities", () => {
     const box = screen.getByRole("combobox", { name: "工具模式" });
     expect(box).toHaveTextContent("默认");
     await user.click(box);
-    await user.click(await screen.findByRole("option", { name: "Code Mode" }));
+    await user.click(
+      await screen.findByRole("option", { name: "仅 Code Mode" }),
+    );
     expect(onCatalogModelsChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ model: "model-1", toolMode: "code_mode_only" }),
     ]);
@@ -139,6 +141,90 @@ describe("per-model capabilities", () => {
     expect(onCatalogModelsChange).toHaveBeenLastCalledWith([
       expect.objectContaining({ model: "model-1", toolMode: undefined }),
     ]);
+  });
+
+  it("selects Code Mode alongside direct calls", async () => {
+    const user = userEvent.setup();
+    const onCatalogModelsChange = vi.fn();
+    render(
+      <Harness
+        {...makeProps({
+          catalogModels: [{ model: "model-1", supportsSearchTool: true }],
+          onCatalogModelsChange,
+        })}
+      />,
+    );
+    await user.click(screen.getByRole("combobox", { name: "工具模式" }));
+    await user.click(await screen.findByRole("option", { name: "Code Mode" }));
+    expect(onCatalogModelsChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({
+        model: "model-1",
+        toolMode: "code_mode",
+        supportsSearchTool: true,
+      }),
+    ]);
+  });
+
+  it.each(["classic", "stack"] as const)(
+    "sets, disables and resets Tool Search independently in %s",
+    async (variant) => {
+      const user = userEvent.setup();
+      const onCatalogModelsChange = vi.fn();
+      render(
+        <Harness
+          {...makeProps({
+            variant,
+            catalogModels: [
+              { model: "model-1" },
+              { model: "model-2", supportsSearchTool: false },
+            ],
+            onCatalogModelsChange,
+          })}
+        />,
+      );
+      const [first, second] = screen.getAllByRole("combobox", {
+        name: "Tool Search",
+      });
+      expect(first).toHaveTextContent("默认");
+      expect(second).toHaveTextContent("关闭");
+      for (const [label, value] of [
+        ["开启", true],
+        ["关闭", false],
+        ["默认", undefined],
+      ] as const) {
+        await user.click(first);
+        await user.click(await screen.findByRole("option", { name: label }));
+        expect(onCatalogModelsChange).toHaveBeenLastCalledWith([
+          expect.objectContaining({
+            model: "model-1",
+            supportsSearchTool: value,
+          }),
+          expect.objectContaining({
+            model: "model-2",
+            supportsSearchTool: false,
+          }),
+        ]);
+      }
+    },
+  );
+
+  it("refreshes Tool Search when the supplied model metadata changes", () => {
+    const props = makeProps({
+      catalogModels: [{ model: "model-1", supportsSearchTool: true }],
+    });
+    const { rerender } = render(<Harness {...props} />);
+    expect(
+      screen.getByRole("combobox", { name: "Tool Search" }),
+    ).toHaveTextContent("开启");
+    rerender(
+      <Harness
+        {...props}
+        catalogModels={[{ model: "model-1", supportsSearchTool: false }]}
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Tool Search" }),
+    ).toHaveTextContent("关闭");
   });
 
   // 转换协议、Copilot 不认它；xAI 登录经路由会丢掉 Code Mode 用的自定义工具。
@@ -157,6 +243,7 @@ describe("per-model capabilities", () => {
       />,
     );
     expect(screen.queryByRole("combobox", { name: "工具模式" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Tool Search" })).toBeNull();
   });
 
   it("says the default is off and resets overrides", async () => {

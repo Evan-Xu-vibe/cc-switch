@@ -149,17 +149,38 @@ describe("ProviderForm Codex catalog helpers", () => {
     const stored = [
       { model: "gemini", toolMode: "code_mode_only" },
       { model: "gpt-6-sol", toolMode: "direct" },
+      { model: "both", toolMode: "code_mode" },
       { model: "unset" },
     ];
     expect(save(stored)).toEqual(stored);
     expect(
       save([
         { model: "snake", tool_mode: "code_mode_only" },
-        { model: "unknown", toolMode: "code_mode" },
+        { model: "unknown", toolMode: "invalid" },
       ]),
     ).toEqual([
       { model: "snake", toolMode: "code_mode_only" },
       { model: "unknown" },
+    ]);
+  });
+
+  it("round-trips Tool Search overrides and accepts snake_case", () => {
+    expect(
+      normalizeCodexCatalogModelsForSave(
+        [
+          { model: "enabled", supportsSearchTool: true },
+          { model: "disabled", supportsSearchTool: false },
+          { model: "snake", supports_search_tool: true },
+          { model: "invalid", supportsSearchTool: "true" },
+          { model: "default" },
+        ].map(mapCodexCatalogModelForForm),
+      ),
+    ).toEqual([
+      { model: "enabled", supportsSearchTool: true },
+      { model: "disabled", supportsSearchTool: false },
+      { model: "snake", supportsSearchTool: true },
+      { model: "invalid" },
+      { model: "default" },
     ]);
   });
 

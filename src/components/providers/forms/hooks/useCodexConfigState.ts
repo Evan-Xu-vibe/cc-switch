@@ -73,6 +73,12 @@ export const mapCodexCatalogModelForForm = (item: any): CodexCatalogModel => {
       : typeof item?.default_reasoning_level === "string"
         ? item.default_reasoning_level
         : undefined;
+  const supportsSearchTool =
+    typeof item?.supportsSearchTool === "boolean"
+      ? item.supportsSearchTool
+      : typeof item?.supports_search_tool === "boolean"
+        ? item.supports_search_tool
+        : undefined;
   const toolMode = item?.toolMode ?? item?.tool_mode;
   return {
     model: typeof item?.model === "string" ? item.model : "",
@@ -92,9 +98,12 @@ export const mapCodexCatalogModelForForm = (item: any): CodexCatalogModel => {
           : "",
     ...(typeof item?.fast === "boolean" ? { fast: item.fast } : {}),
     ...(typeof item?.lite === "boolean" ? { lite: item.lite } : {}),
-    ...(toolMode === "direct" || toolMode === "code_mode_only"
+    ...(toolMode === "direct" ||
+    toolMode === "code_mode" ||
+    toolMode === "code_mode_only"
       ? { toolMode }
       : {}),
+    ...(supportsSearchTool !== undefined ? { supportsSearchTool } : {}),
     ...(supportsParallelToolCalls !== undefined
       ? { supportsParallelToolCalls }
       : {}),

@@ -814,6 +814,7 @@ fn proxy_chat_catalog_entries_carry_reasoning_summaries_flag() {
         fast: None,
         lite: None,
         tool_mode: None,
+        supports_search_tool: None,
     }];
     let catalog = codex_model_catalog_from_specs(
         &specs,
@@ -1425,6 +1426,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             fast: None,
             lite: None,
             tool_mode: None,
+            supports_search_tool: None,
         },
         CodexCatalogModelSpec {
             model: "qwen/qwen3-coder-plus".to_string(),
@@ -1438,6 +1440,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             fast: None,
             lite: None,
             tool_mode: None,
+            supports_search_tool: None,
         },
         CodexCatalogModelSpec {
             model: "deepseek/deepseek-v4-flash-0731".to_string(),
@@ -1451,6 +1454,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             fast: None,
             lite: None,
             tool_mode: None,
+            supports_search_tool: None,
         },
         CodexCatalogModelSpec {
             model: "glm-5.2v".to_string(),
@@ -1464,6 +1468,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             fast: None,
             lite: None,
             tool_mode: None,
+            supports_search_tool: None,
         },
         CodexCatalogModelSpec {
             model: "deepseek-v4-flash".to_string(),
@@ -1477,6 +1482,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             fast: None,
             lite: None,
             tool_mode: None,
+            supports_search_tool: None,
         },
         CodexCatalogModelSpec {
             model: "custom-text-alias".to_string(),
@@ -1490,6 +1496,7 @@ fn catalog_infers_image_input_independently_of_tool_profile() {
             fast: None,
             lite: None,
             tool_mode: None,
+            supports_search_tool: None,
         },
     ];
 
@@ -1543,6 +1550,7 @@ fn catalog_keeps_declared_audio_input_but_never_infers_it() {
         fast: None,
         lite: None,
         tool_mode: None,
+        supports_search_tool: None,
     };
     let specs = vec![
         spec("gpt-6.3-astra", Some(&["text", "image", "audio"])),
@@ -1900,6 +1908,7 @@ fn proxy_catalog_profiles_keep_apply_patch_and_disable_original_image_detail() {
         fast: None,
         lite: None,
         tool_mode: None,
+        supports_search_tool: None,
     }];
     let mut proxy_template = template.clone();
     proxy_template["apply_patch_tool_type"] = json!("freeform");
@@ -3045,7 +3054,7 @@ fn per_model_tool_mode_overrides_native_rows_and_round_trips() {
                 { "model": "gpt-6-sol", "toolMode": "direct" },
                 { "model": "gemini-3-flash" },
                 { "model": "gpt-6-sol-high" },
-                { "model": "unknown-mode", "toolMode": "code_mode" }
+                { "model": "unknown-mode", "toolMode": "invalid" }
             ]),
             "",
             CodexCatalogToolProfile::NativeResponses,
@@ -3098,7 +3107,8 @@ fn stacked_rows_group_history_by_the_chosen_tool_mode() {
     with_official_models(official_gpt_rows(), || {
         let settings = json!({ "modelCatalog": { "models": [
             { "model": "gpt-6-sol", "toolMode": "direct" },
-            { "model": "gemini-3-pro", "toolMode": "code_mode_only" }
+            { "model": "gemini-3-pro", "toolMode": "code_mode_only" },
+            { "model": "gemini-3-flash", "toolMode": "code_mode", "supportsSearchTool": true }
         ] } });
         let catalog = plan_codex_stack_catalog(
             CodexStackRoute::ThirdParty(CodexCatalogRow {
@@ -3115,6 +3125,9 @@ fn stacked_rows_group_history_by_the_chosen_tool_mode() {
             catalog["models"][1]["comp_hash"],
             "cc-switch-code_mode_only"
         );
+        assert_eq!(catalog["models"][2]["comp_hash"], "cc-switch-code_mode");
+        assert_eq!(catalog["models"][2]["tool_mode"], "code_mode");
+        assert_eq!(catalog["models"][2]["supports_search_tool"], true);
     });
 }
 
@@ -4599,4 +4612,68 @@ fn read_limited_string_rejects_oversized_file() {
         result.is_err(),
         "file larger than MAX_CODEX_CATALOG_BYTES must be rejected"
     );
+}
+
+#[test]
+fn per_model_search_tool_overrides_native_rows_and_round_trips() {
+    with_official_models(official_gpt_rows(), || {
+        let models = catalog_for(
+            json!([
+                { "model": "gemini-3-pro", "supportsSearchTool": true, "toolMode": "code_mode" },
+                { "model": "gpt-6-sol", "supportsSearchTool": false },
+                { "model": "gemini-3-flash" },
+                { "model": "snake", "supports_search_tool": false },
+                { "model": "invalid", "supportsSearchTool": "true" }
+            ]),
+            "",
+            CodexCatalogToolProfile::NativeResponses,
+        );
+        assert_eq!(models[0]["supports_search_tool"], true);
+        assert_eq!(models[0]["tool_mode"], "code_mode");
+        assert_eq!(models[1]["supports_search_tool"], false);
+        assert_eq!(models[3]["supports_search_tool"], false);
+        for index in [2, 4] {
+            assert!(models[index]
+                .get("cc_switch_supports_search_tool")
+                .is_none());
+        }
+        let restored =
+            build_simplified_catalog_from_texts("", &json!({ "models": models }).to_string())
+                .unwrap();
+        assert_eq!(restored["models"][0]["supportsSearchTool"], true);
+        assert_eq!(restored["models"][0]["toolMode"], "code_mode");
+        assert_eq!(restored["models"][1]["supportsSearchTool"], false);
+        assert_eq!(restored["models"][3]["supportsSearchTool"], false);
+        for index in [2, 4] {
+            assert!(restored["models"][index]
+                .get("supportsSearchTool")
+                .is_none());
+        }
+    });
+}
+
+#[test]
+fn converted_profiles_preserve_search_tool_choice_without_applying_it() {
+    for profile in [
+        CodexCatalogToolProfile::ProxyChat,
+        CodexCatalogToolProfile::Anthropic,
+        CodexCatalogToolProfile::Copilot,
+    ] {
+        let baseline = catalog_for(json!([{ "model": "gemini-3-pro" }]), "", profile);
+        let models = catalog_for(
+            json!([{ "model": "gemini-3-pro", "supportsSearchTool": true, "toolMode": "code_mode" }]),
+            "",
+            profile,
+        );
+        assert_eq!(
+            models[0].get("supports_search_tool"),
+            baseline[0].get("supports_search_tool")
+        );
+        assert!(models[0].get("tool_mode").is_none());
+        let restored =
+            build_simplified_catalog_from_texts("", &json!({ "models": models }).to_string())
+                .unwrap();
+        assert_eq!(restored["models"][0]["supportsSearchTool"], true);
+        assert_eq!(restored["models"][0]["toolMode"], "code_mode");
+    }
 }

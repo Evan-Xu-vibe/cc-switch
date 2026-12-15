@@ -1684,11 +1684,12 @@ struct CodexCatalogModelSpec {
     /// Per-row override for `tool_mode`, one of [`CODEX_CATALOG_TOOL_MODES`].
     /// Only written for `NativeResponses`, see [`apply_codex_per_model_tiers`].
     tool_mode: Option<String>,
+    /// Explicit Tool Search capability override, applied only to native Responses.
+    supports_search_tool: Option<bool>,
 }
 
-/// 逐行能选的工具模式。Codex 还认 `code_mode`（直接调用和 Code Mode 都给），工具一个不少，
-/// 用不上；值不认识时 Codex 当没写。
-const CODEX_CATALOG_TOOL_MODES: &[&str] = &["direct", "code_mode_only"];
+/// Per-model tool modes supported by Codex. Unknown values are ignored.
+const CODEX_CATALOG_TOOL_MODES: &[&str] = &["direct", "code_mode", "code_mode_only"];
 
 fn codex_catalog_model_specs(settings: &Value) -> Vec<CodexCatalogModelSpec> {
     let Some(models) = settings
@@ -1785,6 +1786,10 @@ fn codex_catalog_model_specs(settings: &Value) -> Vec<CodexCatalogModelSpec> {
             base_instructions,
             reasoning_levels,
             default_reasoning_level,
+            supports_search_tool: model_config
+                .get("supportsSearchTool")
+                .or_else(|| model_config.get("supports_search_tool"))
+                .and_then(Value::as_bool),
             fast: model_config.get("fast").and_then(Value::as_bool),
             lite: model_config.get("lite").and_then(Value::as_bool),
             tool_mode: model_config
@@ -3017,8 +3022,14 @@ fn apply_codex_per_model_tiers(
         if let Some(mode) = &spec.tool_mode {
             obj.insert("cc_switch_tool_mode".into(), json!(mode));
         }
+        if let Some(search) = spec.supports_search_tool {
+            obj.insert("cc_switch_supports_search_tool".into(), json!(search));
+        }
         if !native {
             continue;
+        }
+        if let Some(search) = spec.supports_search_tool {
+            obj.insert("supports_search_tool".into(), json!(search));
         }
         if let Some(fast) = spec.fast {
             let (service_tiers, speed_tiers) = if fast {
@@ -4060,6 +4071,12 @@ fn build_simplified_catalog_from_texts(config_text: &str, catalog_text: &str) ->
                 if let Some(mode) = entry.get("cc_switch_tool_mode").and_then(Value::as_str) {
                     restored["toolMode"] = json!(mode);
                 }
+                if let Some(search) = entry
+                    .get("cc_switch_supports_search_tool")
+                    .and_then(Value::as_bool)
+                {
+                    restored["supportsSearchTool"] = json!(search);
+                }
                 entries.push(restored);
                 continue;
             }
@@ -4075,6 +4092,13 @@ fn build_simplified_catalog_from_texts(config_text: &str, catalog_text: &str) ->
         }
         if let Some(mode) = entry.get("cc_switch_tool_mode").and_then(Value::as_str) {
             obj.insert("toolMode".into(), json!(mode));
+        }
+
+        if let Some(search) = entry
+            .get("cc_switch_supports_search_tool")
+            .and_then(Value::as_bool)
+        {
+            obj.insert("supportsSearchTool".into(), json!(search));
         }
 
         if let Some(display_name) = entry

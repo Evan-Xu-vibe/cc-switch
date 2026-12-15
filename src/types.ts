@@ -297,9 +297,9 @@ export type CodexApiFormat = "openai_responses" | "openai_chat" | "anthropic";
 
 export type CodexCopilotApiFormat = "auto" | "openai_responses" | "openai_chat";
 
-// Codex 用工具的方式（目录行的 `tool_mode`）：直接调用每个工具，或只给一个 exec 工具、
-// 由模型写代码调用其余工具。不选就跟随生成目录的默认值。
-export type CodexToolMode = "direct" | "code_mode_only";
+// Codex 工具模式（目录行的 `tool_mode`）。code_mode 同时提供直接调用和代码执行，
+// code_mode_only 仅提供代码执行入口。不选就跟随生成目录的默认值。
+export type CodexToolMode = "direct" | "code_mode" | "code_mode_only";
 
 export interface CodexCatalogModel {
   model: string;
@@ -308,6 +308,7 @@ export interface CodexCatalogModel {
   fast?: boolean;
   lite?: boolean;
   toolMode?: CodexToolMode;
+  supportsSearchTool?: boolean;
   // Hidden provider capability metadata for the generated model catalog.
   // supportsParallelToolCalls is native-profile-only; inputModalities wins over
   // automatic text-only model detection for every profile.
