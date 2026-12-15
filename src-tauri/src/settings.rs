@@ -708,6 +708,9 @@ pub struct AppSettings {
     pub claude_desktop_config_dir: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub codex_config_dir: Option<String>,
+    /// Optional WSL Codex home receiving provider and model projections.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub codex_wsl_sync: Option<crate::codex_wsl::CodexWslSync>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gemini_config_dir: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -907,6 +910,7 @@ impl Default for AppSettings {
             claude_config_dir: None,
             claude_desktop_config_dir: None,
             codex_config_dir: None,
+            codex_wsl_sync: None,
             gemini_config_dir: None,
             grok_config_dir: None,
             opencode_config_dir: None,

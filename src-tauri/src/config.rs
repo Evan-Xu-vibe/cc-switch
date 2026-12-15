@@ -677,6 +677,15 @@ pub(crate) fn stage_write(
         Err(AppError::io(&candidate, source))
     })()?;
 
+    #[cfg(windows)]
+    if unix_mode.is_some() {
+        if let Err(error) = crate::codex_wsl::secure_private_file(&tmp) {
+            drop(file);
+            let _ = fs::remove_file(&tmp);
+            return Err(error);
+        }
+    }
+
     let written = file
         .write_all(data)
         .and_then(|_| file.flush())

@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "Codex-Konfiguration mit WSL synchronisieren",
+      "help": "Eine WSL-Distribution erhält Anbieter, API-Schlüssel, Modelle und Stack-Einstellungen von Windows. Die Distribution wird bei Bedarf gestartet. MCP, Projekte, Sitzungen und die offizielle Anmeldung bleiben in WSL eigenständig. ChatGPT erfordert eine eigene Anmeldung in WSL. Deaktivieren behält die letzte Konfiguration.",
+      "distribution": "WSL-Distribution",
+      "disabled": "Synchronisierung aus",
+      "refresh": "WSL-Distributionen aktualisieren",
+      "empty": "Keine WSL-Distribution gefunden. Installieren Sie zuerst WSL.",
+      "configDir": "WSL-Codex-Konfigurationsverzeichnis",
+      "configDirHelp": "Absoluten Linux-Pfad verwenden. Standard ist ~/.codex des WSL-Benutzers. Bei angepasstem CODEX_HOME den tatsächlichen Pfad eingeben. Vor der ersten Änderung werden vorhandene Dateien gesichert.",
+      "proxyHost": "Von WSL erreichbarer Windows-Host",
+      "proxyHostHelp": "Leer übernimmt den Windows-Endpunkt. Gespiegeltes Netzwerk unterstützt meist 127.0.0.1. Bei NAT eine erreichbare Windows-IP eingeben und Proxy-Listener sowie Firewall konfigurieren. Nur Loopback-Adressen der veröffentlichten Route werden ersetzt. Ports werden nicht automatisch geöffnet.",
+      "save": "Speichern und synchronisieren",
+      "sync": "Jetzt synchronisieren",
+      "synced": "Synchronisiert. Codex in WSL neu starten."
+    },
     "title": "Einstellungen",
     "general": {
       "appearance": "Darstellung",

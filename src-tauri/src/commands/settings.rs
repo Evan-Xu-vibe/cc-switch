@@ -115,6 +115,18 @@ pub async fn save_settings(
 ) -> Result<bool, String> {
     let existing = crate::settings::get_settings();
     let merged = merge_settings_for_save(settings, &existing);
+    let wsl_changed = merged.codex_wsl_sync != existing.codex_wsl_sync;
+    if let Some(target) = &merged.codex_wsl_sync {
+        target.validate().map_err(|e| e.to_string())?;
+        if wsl_changed {
+            let distribution = target.distribution.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                crate::codex_wsl::resolve_config_dir(&distribution)
+            })
+            .await
+            .map_err(|e| e.to_string())??;
+        }
+    }
     let unify_codex_changed =
         merged.unify_codex_session_history != existing.unify_codex_session_history;
     let unify_codex_enabled = merged.unify_codex_session_history;
@@ -167,6 +179,15 @@ pub async fn save_settings(
     })
     .await
     .map_err(|error| format!("Settings save task failed: {error}"))??;
+
+    if wsl_changed {
+        if let Err(error) = crate::mode::controller::resync_codex_clients(state.inner()).await {
+            let mut rollback = crate::settings::get_settings();
+            rollback.codex_wsl_sync = existing.codex_wsl_sync.clone();
+            crate::settings::update_settings(rollback).map_err(|e| e.to_string())?;
+            return Err(format!("WSL Codex sync could not be applied: {error}"));
+        }
+    }
 
     // Qoder / WorkBuddy 只写选中的那个版本：换了版本或目录就把 MCP、Skills、提示词重新写进目标目录。
     if qoder_edition_changed || qoder_dir_changed {
@@ -845,4 +866,31 @@ pub async fn set_log_config(
         config.level
     );
     Ok(true)
+}
+
+#[tauri::command]
+pub async fn list_codex_wsl_distributions() -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(crate::codex_wsl::distributions)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn resolve_codex_wsl_config_dir(distribution: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::codex_wsl::resolve_config_dir(&distribution)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn sync_codex_wsl(state: tauri::State<'_, crate::store::AppState>) -> Result<(), String> {
+    if crate::codex_wsl::configured()
+        .map_err(|e| e.to_string())?
+        .is_none()
+    {
+        return Err("WSL Codex sync is not enabled on this Windows device".into());
+    }
+    crate::mode::controller::resync_codex_clients(state.inner()).await
 }

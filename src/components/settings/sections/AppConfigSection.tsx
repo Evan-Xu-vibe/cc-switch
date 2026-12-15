@@ -16,6 +16,8 @@ import {
 } from "@/config/directoryApps";
 import { qoderEdition } from "@/config/qoder";
 import { workbuddyEdition } from "@/config/workbuddy";
+import { isWindows } from "@/lib/platform";
+import { CodexWslSettings } from "@/components/settings/CodexWslSettings";
 import { CodexAuthSettings } from "@/components/settings/CodexAuthSettings";
 import { CopilotVscodeSettings } from "@/components/settings/CopilotVscodeSettings";
 import { APP_DISPLAY_NAME, AppGlyph } from "@/components/shell/AppGlyph";
@@ -179,11 +181,20 @@ export function AppConfigSection({
               </>
             )}
             {app === "codex" && (
-              <CodexAuthSettings
-                settings={settings}
-                onChange={onAutoSave}
-                codexConfigDir={savedSettings?.codexConfigDir}
-              />
+              <>
+                <CodexAuthSettings
+                  settings={settings}
+                  onChange={onAutoSave}
+                  codexConfigDir={savedSettings?.codexConfigDir}
+                />
+                {isWindows() && (
+                  <CodexWslSettings
+                    settings={settings}
+                    isSaving={isSaving}
+                    onAutoSave={onAutoSave}
+                  />
+                )}
+              </>
             )}
             {app === "copilot" && (
               <CopilotVscodeSettings

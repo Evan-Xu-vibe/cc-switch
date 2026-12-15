@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "同步 Codex 配置到 WSL",
+      "help": "选择一个 WSL 发行版后，Windows 中切换供应商、修改模型或聚合设置会自动更新 WSL 的 Codex 配置，必要时会启动该发行版。仅同步供应商路由、API Key 和模型配置，保留 WSL 的 MCP、项目、会话和官方登录。使用 ChatGPT 官方账号时需在 WSL 中单独登录。关闭后保留最后一次同步的配置。",
+      "distribution": "WSL 发行版",
+      "disabled": "关闭同步",
+      "refresh": "刷新 WSL 发行版",
+      "empty": "未发现 WSL 发行版，请先安装 WSL。",
+      "configDir": "WSL Codex 配置目录",
+      "configDirHelp": "使用 Linux 绝对路径，默认是该发行版用户的 ~/.codex。若在 Shell 中自定义了 CODEX_HOME，请填入实际目录。首次改写前会备份原有文件。",
+      "proxyHost": "WSL 访问 Windows 的主机地址",
+      "proxyHostHelp": "留空沿用 Windows 端地址。镜像网络通常可使用 127.0.0.1。NAT 网络需填写 WSL 能访问的 Windows IP，并在路由设置中配置可访问的监听地址和防火墙。只替换同步路由的本地回环地址，不会自动开放网络端口。",
+      "save": "保存并同步",
+      "sync": "立即同步",
+      "synced": "同步完成，重启 WSL 中的 Codex 后使用新配置。"
+    },
     "title": "设置",
     "general": {
       "appearance": "外观",

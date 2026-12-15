@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "Sync Codex configuration to WSL",
+      "help": "Choose one WSL distribution to receive provider, API key, model and Stack configuration changes from Windows. Sync may start the distribution. WSL MCP, projects, sessions and official login stay independent. Sign in separately inside WSL for ChatGPT accounts. Disabling sync keeps the last configuration.",
+      "distribution": "WSL distribution",
+      "disabled": "Sync disabled",
+      "refresh": "Refresh WSL distributions",
+      "empty": "No WSL distributions found. Install WSL first.",
+      "configDir": "WSL Codex configuration directory",
+      "configDirHelp": "Use an absolute Linux path. The default is the distribution user’s ~/.codex. Enter your actual CODEX_HOME if customized in your shell. Existing files are backed up before their first change.",
+      "proxyHost": "Windows host reachable from WSL",
+      "proxyHostHelp": "Leave empty to keep the Windows endpoint. Mirrored networking usually supports 127.0.0.1. With NAT, enter the Windows IP reachable from WSL and configure the proxy listener and firewall. Only loopback addresses in the published route are replaced. No network ports are opened automatically.",
+      "save": "Save and sync",
+      "sync": "Sync now",
+      "synced": "Sync complete. Restart Codex inside WSL to use the new configuration."
+    },
     "title": "Settings",
     "general": {
       "appearance": "Appearance",

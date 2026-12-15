@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "Codex yapılandırmasını WSL ile eşitle",
+      "help": "Windows sağlayıcılarını, API anahtarlarını, modelleri ve Stack ayarlarını almak için bir WSL dağıtımı seçin. Gerektiğinde dağıtım başlatılır. WSL MCP, projeler, oturumlar ve resmi giriş bağımsız kalır. ChatGPT için WSL içinde ayrıca giriş yapın. Kapatmak son yapılandırmayı korur.",
+      "distribution": "WSL dağıtımı",
+      "disabled": "Eşitleme kapalı",
+      "refresh": "WSL dağıtımlarını yenile",
+      "empty": "WSL dağıtımı bulunamadı. Önce WSL kurun.",
+      "configDir": "WSL Codex yapılandırma dizini",
+      "configDirHelp": "Mutlak Linux yolu kullanın. Varsayılan, WSL kullanıcısının ~/.codex dizinidir. Shell içinde CODEX_HOME özelleştirilmişse gerçek yolu girin. İlk değişiklikten önce mevcut dosyalar yedeklenir.",
+      "proxyHost": "WSL üzerinden erişilebilen Windows sunucusu",
+      "proxyHostHelp": "Boş bırakmak Windows adresini korur. Yansıtılmış ağ genellikle 127.0.0.1 destekler. NAT için erişilebilir Windows IP adresini girin, proxy dinleyicisini ve güvenlik duvarını yapılandırın. Yalnızca yayımlanan rotanın loopback adresleri değiştirilir. Bağlantı noktaları otomatik açılmaz.",
+      "save": "Kaydet ve eşitle",
+      "sync": "Şimdi eşitle",
+      "synced": "Eşitleme tamamlandı. WSL içindeki Codex uygulamasını yeniden başlatın."
+    },
     "title": "Ayarlar",
     "general": {
       "appearance": "Görünüm",

@@ -13,6 +13,7 @@ mod codex_config;
 mod codex_history_migration;
 mod codex_rollout_file;
 mod codex_state_db;
+mod codex_wsl;
 mod commands;
 mod config;
 mod copilot_config;
@@ -1676,6 +1677,9 @@ pub fn run() {
             commands::read_live_provider_settings,
             commands::get_settings,
             commands::save_settings,
+            commands::list_codex_wsl_distributions,
+            commands::resolve_codex_wsl_config_dir,
+            commands::sync_codex_wsl,
             commands::has_codex_unify_history_backup,
             commands::codex_forces_multi_agent_v2,
             commands::get_codex_session_compression,

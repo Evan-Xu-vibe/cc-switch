@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "Codex 設定を WSL に同期",
+      "help": "WSL ディストリビューションを 1 つ選ぶと、Windows のプロバイダー、API キー、モデル、Stack 設定を同期します。必要に応じて WSL を起動します。WSL の MCP、プロジェクト、セッション、公式ログインは個別に保持します。ChatGPT は WSL 内でログインしてください。無効化しても最後の設定を保持します。",
+      "distribution": "WSL ディストリビューション",
+      "disabled": "同期を無効化",
+      "refresh": "WSL 一覧を更新",
+      "empty": "WSL が見つかりません。先にインストールしてください。",
+      "configDir": "WSL Codex 設定ディレクトリ",
+      "configDirHelp": "Linux の絶対パスを指定します。既定は WSL ユーザーの ~/.codex です。Shell で CODEX_HOME を変更した場合は実際のパスを入力してください。最初の変更前に既存ファイルをバックアップします。",
+      "proxyHost": "WSL から接続する Windows ホスト",
+      "proxyHostHelp": "空欄は Windows の接続先を使います。ミラーモードは通常 127.0.0.1 を利用できます。NAT では Windows IP を入力し、プロキシの待受とファイアウォールを設定してください。同期待ちのルートのループバックだけを置換し、ポートは自動開放しません。",
+      "save": "保存して同期",
+      "sync": "今すぐ同期",
+      "synced": "同期しました。WSL 内の Codex を再起動してください。"
+    },
     "title": "設定",
     "general": {
       "appearance": "外観",

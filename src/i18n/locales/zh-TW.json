@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "同步 Codex 設定至 WSL",
+      "help": "選擇一個 WSL 發行版，Windows 的供應商、API Key、模型與聚合設定會自動同步，必要時啟動該發行版。WSL 的 MCP、專案、會話和官方登入獨立保留。ChatGPT 帳號需在 WSL 中另行登入。關閉後保留最後同步的設定。",
+      "distribution": "WSL 發行版",
+      "disabled": "關閉同步",
+      "refresh": "重新整理 WSL 發行版",
+      "empty": "找不到 WSL 發行版，請先安裝 WSL。",
+      "configDir": "WSL Codex 設定目錄",
+      "configDirHelp": "使用 Linux 絕對路徑，預設為發行版使用者的 ~/.codex。若 Shell 自訂 CODEX_HOME，請填入實際目錄。首次修改前會備份原有檔案。",
+      "proxyHost": "WSL 存取 Windows 的主機位址",
+      "proxyHostHelp": "留空沿用 Windows 端位址。鏡像網路通常支援 127.0.0.1。NAT 網路需填入可從 WSL 存取的 Windows IP，並設定代理監聽位址及防火牆。只替換同步路由的回環位址，不會自動開放連接埠。",
+      "save": "儲存並同步",
+      "sync": "立即同步",
+      "synced": "同步完成，重新啟動 WSL 中的 Codex 後使用新設定。"
+    },
     "title": "設定",
     "general": {
       "appearance": "外觀",

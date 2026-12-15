@@ -534,6 +534,21 @@
     }
   },
   "settings": {
+    "codexWsl": {
+      "title": "Codex 설정을 WSL로 동기화",
+      "help": "WSL 배포판 하나를 선택하면 Windows의 공급자, API 키, 모델 및 Stack 설정을 동기화합니다. 필요하면 배포판을 시작합니다. WSL의 MCP, 프로젝트, 세션 및 공식 로그인은 독립적으로 유지합니다. ChatGPT는 WSL에서 별도로 로그인하세요. 해제해도 마지막 설정은 유지됩니다.",
+      "distribution": "WSL 배포판",
+      "disabled": "동기화 해제",
+      "refresh": "WSL 배포판 새로 고침",
+      "empty": "WSL 배포판이 없습니다. 먼저 WSL을 설치하세요.",
+      "configDir": "WSL Codex 설정 디렉터리",
+      "configDirHelp": "Linux 절대 경로를 사용하세요. 기본값은 WSL 사용자의 ~/.codex입니다. Shell에서 CODEX_HOME을 바꿨다면 실제 경로를 입력하세요. 첫 변경 전 기존 파일을 백업합니다.",
+      "proxyHost": "WSL에서 접속할 Windows 호스트",
+      "proxyHostHelp": "비워 두면 Windows 주소를 사용합니다. 미러 네트워크는 보통 127.0.0.1을 지원합니다. NAT에서는 Windows IP를 입력하고 프록시 수신 주소와 방화벽을 설정하세요. 동기화 경로의 루프백 주소만 바꾸며 포트는 자동으로 열지 않습니다.",
+      "save": "저장 및 동기화",
+      "sync": "지금 동기화",
+      "synced": "동기화 완료. WSL의 Codex를 다시 시작하세요."
+    },
     "title": "설정",
     "general": {
       "appearance": "화면 모양",

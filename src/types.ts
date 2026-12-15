@@ -542,6 +542,12 @@ export interface Settings {
   claudeDesktopConfigDir?: string;
   // 覆盖 Codex 配置目录（可选）
   codexConfigDir?: string;
+  // Windows-only provider/model projection into one WSL Codex home.
+  codexWslSync?: {
+    distribution: string;
+    configDir: string;
+    proxyHost: string;
+  } | null;
   // 覆盖 Gemini 配置目录（可选）
   geminiConfigDir?: string;
   // 覆盖 Grok Build 配置目录（可选）

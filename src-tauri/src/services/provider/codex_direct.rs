@@ -1360,6 +1360,19 @@ pub(crate) fn run_with_edits(
             !matches!(planned.auth, AuthGoal::ThirdParty) || preserve
         }
     };
+    let wsl_target = crate::codex_wsl::configured()?;
+    if let Some(target) = &wsl_target {
+        crate::codex_wsl::ensure_available(target)?;
+    }
+    let wsl_dir = wsl_target
+        .as_ref()
+        .map(|target| target.windows_dir())
+        .transpose()?;
+    let wsl_patch = wsl_target
+        .map(|target| {
+            crate::codex_wsl::WslConfigPatch::new(planned.config.clone(), target, planned.stamp)
+        })
+        .transpose()?;
     let mut config = planned.config;
     if let Some(base_url) = planned.openai_route.filter(|_| login) {
         config.route = RouteWrite::OfficialProxy {
@@ -1455,6 +1468,20 @@ pub(crate) fn run_with_edits(
         });
     }
 
+    if let (Some(dir), Some(patch)) = (&wsl_dir, &wsl_patch) {
+        // Both environments are planned before publishing either. The engine
+        // backs up existing files and recovers interrupted operations.
+        changes.push(FileChange {
+            file: LiveFile::private(dir.join("config.toml")),
+            patch,
+        });
+        if let Some(patch) = &catalog_patch {
+            changes.push(FileChange {
+                file: LiveFile::shared(dir.join(crate::live::project::codex::CATALOG_FILENAME)),
+                patch,
+            });
+        }
+    }
     let report = write.run(op, &changes, pending);
     // 按磁盘上的实际内容记新启动的 Codex 会读到的目录：失败时可能已经发布了一部分。
     super::codex_client_catalog::observe(store);

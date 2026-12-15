@@ -1730,6 +1730,34 @@ pub async fn resync_codex_stack_catalog(state: &AppState) -> Result<(), String> 
         .map(|_| ())
 }
 
+/// Reproject the current Codex mode, even when the contract is unchanged.
+pub async fn resync_codex_clients(state: &AppState) -> Result<(), String> {
+    let app = AppType::Codex;
+    let _guard = lock_settled(state, &app).await.map_err(err)?;
+    let mode = current::mode_state(&app);
+    let live_now = LiveNow::of(state, &app, &mode)?;
+    if let Some((mode, route)) = attached_route(state, &app)? {
+        return write_proxy(state, &app, op::CATALOG, &route, &live_now, mode, None)
+            .await
+            .map(|_| ());
+    }
+    let direct = direct_provider(state, &app)?;
+    // Enabling sync before a provider is selected must not clear WSL settings.
+    if direct.is_none() {
+        return Ok(());
+    }
+    codex_direct::write_direct(
+        &state.db,
+        &state.codex_oauth_manager,
+        op::APPLY,
+        live_now.codex_owner(),
+        direct.as_ref(),
+        PendingTarget::default(),
+    )
+    .map(|_| ())
+    .map_err(err)
+}
+
 /// 「暂停使用官方登录」变了：路由 / 聚合模式下按新契约重写 Codex（契约没变就什么都不做）。
 /// 直连或没接上代理时这个开关不起作用，等进代理时自然按设置写。
 pub async fn resync_codex_proxy(state: &AppState) -> Result<(), String> {
