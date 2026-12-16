@@ -68,7 +68,7 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ3REEwNjk3NjA2QzhDQjMKUldTempHeGdsd2JhMTJEL29Hb01OZURlMktjMStvbzRIbXpIWGk3Vm5pVlBLajZiYW1TZzRqVVEK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENGNDY5N0I0NTA2RTVEQ0MKUldUTVhXNVF0SmRHejBkeDcyRVM3THhuWUNQZytBRGZrdHpmazlEOHowYklvK0VpeDlNVklBWXMK",
       "endpoints": [
         "https://dl.ccswitch.io/latest.json",
         "https://github.com/farion1231/cc-switch/releases/latest/download/latest.json"
